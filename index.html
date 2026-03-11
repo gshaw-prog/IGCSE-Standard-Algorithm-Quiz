@@ -14,6 +14,7 @@
         .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
         .btn-option { transition: all 0.2s ease; }
         .btn-option:hover:not(:disabled) { transform: translateY(-2px); }
+        .results-scroll { max-height: 300px; overflow-y: auto; }
     </style>
 </head>
 <body class="bg-slate-100 min-h-screen flex flex-col">
@@ -63,10 +64,23 @@
 
         <!-- Results Modal -->
         <div id="results-modal" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center p-4 z-50">
-            <div class="bg-white rounded-2xl p-8 max-w-md w-full text-center shadow-2xl">
+            <div class="bg-white rounded-2xl p-8 max-w-2xl w-full text-center shadow-2xl mx-4">
                 <div id="result-icon" class="text-5xl mb-4">🏆</div>
                 <h2 class="text-3xl font-bold text-slate-800 mb-2">Quiz Complete!</h2>
-                <p class="text-slate-600 mb-6" id="final-stats"></p>
+                <p class="text-slate-600 mb-6 font-semibold" id="final-stats"></p>
+                
+                <!-- Performance Breakdown -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 text-left">
+                    <div class="bg-green-50 p-4 rounded-xl border border-green-100">
+                        <h3 class="text-green-800 font-bold text-sm uppercase mb-2">✅ Mastered</h3>
+                        <ul id="mastered-list" class="text-sm text-green-700 space-y-1 results-scroll"></ul>
+                    </div>
+                    <div class="bg-red-50 p-4 rounded-xl border border-red-100">
+                        <h3 class="text-red-800 font-bold text-sm uppercase mb-2">🚩 Needs Review</h3>
+                        <ul id="review-list" class="text-sm text-red-700 space-y-1 results-scroll"></ul>
+                    </div>
+                </div>
+
                 <button onclick="resetQuiz()" class="gradient-bg text-white px-8 py-3 rounded-full font-bold hover:scale-105 transition-transform">
                     Restart Quiz
                 </button>
@@ -135,6 +149,7 @@
         let currentIdx = 0;
         let score = 0;
         let canAnswer = true;
+        let performance = []; // Tracks { algorithm: string, correct: boolean }
 
         const pseudocodeDisplay = document.getElementById('pseudocode-display');
         const optionsGrid = document.getElementById('options-grid');
@@ -156,7 +171,6 @@
             totalCountDisplay.textContent = questions.length;
 
             optionsGrid.innerHTML = '';
-            // Shuffle options slightly to prevent position memorization
             const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
             
             shuffledOptions.forEach(option => {
@@ -179,10 +193,12 @@
 
             if (selected === correct) {
                 score++;
+                performance.push({ algorithm: correct, correct: true });
                 btn.classList.replace('border-slate-200', 'border-green-500');
                 btn.classList.add('bg-green-100', 'text-green-800');
                 showFeedback("Correct! Syllabus algorithm identified.", "bg-green-100", "text-green-800");
             } else {
+                performance.push({ algorithm: correct, correct: false });
                 btn.classList.replace('border-slate-200', 'border-red-500');
                 btn.classList.add('bg-red-100', 'text-red-800');
                 showFeedback(`Incorrect. This logic is used for ${correct}.`, "bg-red-100", "text-red-800");
@@ -216,18 +232,39 @@
         function showResults() {
             const finalStats = document.getElementById('final-stats');
             const resultIcon = document.getElementById('result-icon');
+            const masteredList = document.getElementById('mastered-list');
+            const reviewList = document.getElementById('review-list');
             
-            finalStats.textContent = `You scored ${score} / ${questions.length}!`;
+            masteredList.innerHTML = '';
+            reviewList.innerHTML = '';
+            
+            performance.forEach(item => {
+                const li = document.createElement('li');
+                li.className = "flex items-center gap-2 py-1";
+                li.innerHTML = `<span>${item.correct ? '●' : '○'}</span> ${item.algorithm}`;
+                
+                if (item.correct) {
+                    masteredList.appendChild(li);
+                } else {
+                    reviewList.appendChild(li);
+                }
+            });
+
+            // Ensure empty state messages
+            if (masteredList.children.length === 0) masteredList.innerHTML = '<li class="italic opacity-60">None yet</li>';
+            if (reviewList.children.length === 0) reviewList.innerHTML = '<li class="italic opacity-60">None! You are an expert.</li>';
+
+            finalStats.textContent = `Correct: ${score} / ${questions.length}`;
             
             if (score === questions.length) {
                 resultIcon.textContent = "🔥";
-                finalStats.textContent += " Perfect score! You're ready for Paper 2.";
+                finalStats.textContent += " - Perfect score!";
             } else if (score >= 7) {
                 resultIcon.textContent = "⭐";
-                finalStats.textContent += " Great job! Just a few more to master.";
+                finalStats.textContent += " - Great job!";
             } else {
                 resultIcon.textContent = "📚";
-                finalStats.textContent += " Good effort. Keep practicing your standard algorithms.";
+                finalStats.textContent += " - Keep practicing.";
             }
             
             resultsModal.style.display = 'flex';
@@ -236,6 +273,7 @@
         function resetQuiz() {
             currentIdx = 0;
             score = 0;
+            performance = [];
             scoreDisplay.textContent = '0';
             resultsModal.style.display = 'none';
             loadQuestion();
