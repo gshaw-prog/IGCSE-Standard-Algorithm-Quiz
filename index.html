@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAIE 0478 Algorithm Match-Up</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .code-font { font-family: 'Fira Code', monospace; }
+        .gradient-bg { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .btn-option { transition: all 0.2s ease; }
+        .btn-option:hover:not(:disabled) { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="gradient-bg text-white py-6 shadow-lg">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-3xl font-bold">Standard Algorithm Match-Up</h1>
+            <p class="text-blue-100 mt-2 italic">CAIE 0478 Computer Science Syllabus Review</p>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- Score & Progress -->
+        <div class="flex justify-between items-center mb-6 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <div class="text-slate-600 font-semibold">
+                Question: <span id="current-index">1</span> / <span id="total-questions">10</span>
+            </div>
+            <div class="text-blue-700 font-bold text-lg">
+                Score: <span id="score">0</span>
+            </div>
+        </div>
+
+        <!-- Quiz Card -->
+        <div id="quiz-container" class="glass-card rounded-2xl shadow-xl border border-white overflow-hidden transition-all duration-300">
+            <div class="p-6 bg-slate-50 border-b border-slate-200">
+                <h2 class="text-xl font-bold text-slate-800">Identify the Algorithm</h2>
+                <p class="text-slate-500 text-sm mt-1">Review the pseudocode carefully. Which standard algorithm is being used?</p>
+            </div>
+            
+            <div class="p-6">
+                <!-- Pseudocode Display -->
+                <div class="bg-slate-900 rounded-lg p-5 mb-8 shadow-inner overflow-x-auto">
+                    <pre id="pseudocode-display" class="code-font text-blue-300 text-sm md:text-base leading-relaxed"></pre>
+                </div>
+
+                <!-- Options Grid -->
+                <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Buttons will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback" class="mt-6 hidden p-4 rounded-xl text-center font-bold text-lg animate-bounce"></div>
+
+        <!-- Results Modal -->
+        <div id="results-modal" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl p-8 max-w-md w-full text-center shadow-2xl">
+                <div id="result-icon" class="text-5xl mb-4">🏆</div>
+                <h2 class="text-3xl font-bold text-slate-800 mb-2">Quiz Complete!</h2>
+                <p class="text-slate-600 mb-6" id="final-stats"></p>
+                <button onclick="resetQuiz()" class="gradient-bg text-white px-8 py-3 rounded-full font-bold hover:scale-105 transition-transform">
+                    Restart Quiz
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-6 text-center text-slate-400 text-sm">
+        Syllabus 0478 Interactive Prep • Ensure ALL keywords are UPPERCASE in your exam.
+    </footer>
+
+    <script>
+        const questions = [
+            {
+                code: `Total ← 0\nFOR i ← 1 TO 10\n  INPUT Price\n  Total ← Total + Price\nNEXT i\nOUTPUT Total`,
+                options: ["Counting", "Totalling", "Linear Search", "Bubble Sort"],
+                answer: "Totalling"
+            },
+            {
+                code: `Max ← Values\nFOR i ← 2 TO 8\n  IF Values[i] > Max THEN\n    Max ← Values[i]\n  ENDIF\nNEXT i`,
+                options: ["Finding the Maximum", "Finding the Minimum", "Averaging", "File Handling"],
+                answer: "Finding the Maximum"
+            },
+            {
+                code: `REPEAT\n  OUTPUT "Enter a percentage: "\n  INPUT Score\nUNTIL Score >= 0 AND Score <= 100`,
+                options: ["Presence Check", "Linear Search", "Range Check Validation", "Length Check"],
+                answer: "Range Check Validation"
+            },
+            {
+                code: `Count ← 0\nFOR i ← 1 TO 10\n  INPUT Mark\n  IF Mark < 50 THEN\n    Count ← Count + 1\n  ENDIF\nNEXT i`,
+                options: ["Totalling", "Averaging", "Counting", "Bubble Sort"],
+                answer: "Counting"
+            },
+            {
+                code: `Found ← FALSE\nFOR Index ← 1 TO 10\n  IF Names[Index] = Target THEN\n    Found ← TRUE\n    Pos ← Index\n  ENDIF\nNEXT Index`,
+                options: ["Bubble Sort", "Linear Search", "Selection Sort", "File Writing"],
+                answer: "Linear Search"
+            },
+            {
+                code: `FOR Outer ← 1 TO 9\n  FOR Inner ← 1 TO 9\n    IF List[Inner] > List[Inner + 1] THEN\n      Temp ← List[Inner]\n      List[Inner] ← List[Inner + 1]\n      List[Inner + 1] ← Temp\n    ENDIF\n  NEXT Inner\nNEXT Outer`,
+                options: ["Linear Search", "Bubble Sort", "Presence Check", "Averaging"],
+                answer: "Bubble Sort"
+            },
+            {
+                code: `Total ← 0\nFOR i ← 1 TO 20\n  INPUT Value\n  Total ← Total + Value\nNEXT i\nAverage ← Total / 20\nOUTPUT Average`,
+                options: ["Finding Minimum", "Totalling Only", "Averaging", "Counting Failures"],
+                answer: "Averaging"
+            },
+            {
+                code: `REPEAT\n  OUTPUT "Enter User ID: "\n  INPUT UserID\nUNTIL UserID <> ""`,
+                options: ["Range Check", "Presence Check", "Type Check", "Format Check"],
+                answer: "Presence Check"
+            },
+            {
+                code: `Min ← Scores\nFOR i ← 2 TO 10\n  IF Scores[i] < Min THEN\n    Min ← Scores[i]\n  ENDIF\nNEXT i`,
+                options: ["Finding the Minimum", "Finding the Maximum", "Linear Search", "File Reading"],
+                answer: "Finding the Minimum"
+            },
+            {
+                code: `OPENFILE "Scores.txt" FOR READ\nREADFILE "Scores.txt", SavedScore\nCLOSEFILE "Scores.txt"`,
+                options: ["File Writing", "Linear Search", "Bubble Sort", "File Reading"],
+                answer: "File Reading"
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        const pseudocodeDisplay = document.getElementById('pseudocode-display');
+        const optionsGrid = document.getElementById('options-grid');
+        const feedback = document.getElementById('feedback');
+        const scoreDisplay = document.getElementById('score');
+        const currentCountDisplay = document.getElementById('current-index');
+        const totalCountDisplay = document.getElementById('total-questions');
+        const resultsModal = document.getElementById('results-modal');
+        const quizContainer = document.getElementById('quiz-container');
+
+        function loadQuestion() {
+            canAnswer = true;
+            feedback.classList.add('hidden');
+            quizContainer.classList.remove('opacity-0', 'translate-y-4');
+            
+            const q = questions[currentIdx];
+            pseudocodeDisplay.textContent = q.code;
+            currentCountDisplay.textContent = currentIdx + 1;
+            totalCountDisplay.textContent = questions.length;
+
+            optionsGrid.innerHTML = '';
+            // Shuffle options slightly to prevent position memorization
+            const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+            
+            shuffledOptions.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = "btn-option p-4 border-2 border-slate-200 rounded-xl text-left font-semibold text-slate-700 hover:border-blue-500 hover:bg-blue-50 active:scale-95";
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option, btn);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, btn) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const correct = questions[currentIdx].answer;
+            const buttons = optionsGrid.querySelectorAll('button');
+
+            buttons.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                score++;
+                btn.classList.replace('border-slate-200', 'border-green-500');
+                btn.classList.add('bg-green-100', 'text-green-800');
+                showFeedback("Correct! Syllabus algorithm identified.", "bg-green-100", "text-green-800");
+            } else {
+                btn.classList.replace('border-slate-200', 'border-red-500');
+                btn.classList.add('bg-red-100', 'text-red-800');
+                showFeedback(`Incorrect. This logic is used for ${correct}.`, "bg-red-100", "text-red-800");
+                
+                buttons.forEach(b => {
+                    if (b.textContent === correct) {
+                        b.classList.replace('border-slate-200', 'border-green-500');
+                        b.classList.add('bg-green-50');
+                    }
+                });
+            }
+
+            scoreDisplay.textContent = score;
+
+            setTimeout(() => {
+                currentIdx++;
+                if (currentIdx < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 2000);
+        }
+
+        function showFeedback(text, bg, color) {
+            feedback.textContent = text;
+            feedback.className = `mt-6 p-4 rounded-xl text-center font-bold text-lg animate-pulse ${bg} ${color}`;
+            feedback.classList.remove('hidden');
+        }
+
+        function showResults() {
+            const finalStats = document.getElementById('final-stats');
+            const resultIcon = document.getElementById('result-icon');
+            
+            finalStats.textContent = `You scored ${score} / ${questions.length}!`;
+            
+            if (score === questions.length) {
+                resultIcon.textContent = "🔥";
+                finalStats.textContent += " Perfect score! You're ready for Paper 2.";
+            } else if (score >= 7) {
+                resultIcon.textContent = "⭐";
+                finalStats.textContent += " Great job! Just a few more to master.";
+            } else {
+                resultIcon.textContent = "📚";
+                finalStats.textContent += " Good effort. Keep practicing your standard algorithms.";
+            }
+            
+            resultsModal.style.display = 'flex';
+        }
+
+        function resetQuiz() {
+            currentIdx = 0;
+            score = 0;
+            scoreDisplay.textContent = '0';
+            resultsModal.style.display = 'none';
+            loadQuestion();
+        }
+
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>
